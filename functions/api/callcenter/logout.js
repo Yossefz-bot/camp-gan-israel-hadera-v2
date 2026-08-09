@@ -1,0 +1,2 @@
+import {cookieToken,getUser,audit} from './_userauth.js';
+export async function onRequestPost({request,env}){const u=await getUser(request,env);if(u)await audit(env,u,'התנתק מהטלפניה');const t=cookieToken(request);if(t)await env.DB.prepare(`DELETE FROM app_user_sessions WHERE token=?`).bind(t).run();return Response.json({ok:true},{headers:{'set-cookie':'camp_callcenter=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'}})}

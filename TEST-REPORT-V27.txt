@@ -1,0 +1,16 @@
+V27 TEST REPORT
+===============
+PASS - admin.js JavaScript syntax
+PASS - callcenter.js JavaScript syntax
+PASS - operations admin API JavaScript syntax
+PASS - callcenter auth/session API syntax
+PASS - V27 admin navigation panels each appear once
+PASS - print actions added for CRM, users, staff, campers, shirts, expenses
+PASS - staff import header map includes fields from supplied Google Sheet
+PASS - allergy warning UI and allergy-only filter present
+PASS - budget cap / warning percent / overspend alert present
+PASS - callcenter user last_seen heartbeat and audit logging present
+PASS - D1 migration 0009_operations_v27.sql included
+
+Deployment dependency:
+Run migration 0009_operations_v27.sql once on the production D1 database.
