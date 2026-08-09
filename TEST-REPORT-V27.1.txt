@@ -1,0 +1,10 @@
+V27.1 import fix checks
+=======================
+PASS: admin.js syntax (node --check)
+PASS: spreadsheet-reader.js syntax (node --check)
+PASS: no dynamic import of xlsx.mjs remains
+PASS: spreadsheet-reader loaded before admin.js with defer ordering
+PASS: CRM import routed through CampSpreadsheet.read
+PASS: staff import routed through CampSpreadsheet.read
+PASS: XLSX/CSV local-first path; legacy XLS has classic fallback and clear error
+PASS: no D1 migration required for this patch
