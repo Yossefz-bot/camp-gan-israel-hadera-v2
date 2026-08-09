@@ -249,3 +249,32 @@
 
 /* V25.1 team manager */
 .team-admin-card .faq-admin-order{font-size:22px}.admin-toggle-stack{display:grid;align-content:center;gap:10px;padding-top:6px}.admin-toggle-stack .inline-toggle{margin:0}
+
+/* ========================================================================== */
+/* V26 — CRM, smart lists and WhatsApp campaign center                        */
+/* ========================================================================== */
+.crm-smart-lists{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.crm-smart-lists button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 14px;font-weight:850;cursor:pointer}
+.crm-smart-lists button.active,.crm-smart-lists button:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.crm-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.crm-filters select{min-height:44px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);padding:0 12px}
+.crm-check-filter{display:flex!important;align-items:center;gap:8px!important;margin:0!important;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.crm-check-filter input{width:auto!important;margin:0}
+.crm-check-filter span{font-size:13px;font-weight:800;color:var(--text)}
+.crm-source-badge,.crm-optin{display:inline-flex;align-items:center;min-height:28px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:850;white-space:nowrap}
+.crm-source-badge.site{background:rgba(36,99,235,.11);color:#2463eb}.crm-source-badge.excel{background:rgba(124,58,237,.11);color:#7048c9}.crm-source-badge.manual{background:rgba(85,99,115,.1);color:var(--muted)}
+.crm-optin.yes{background:rgba(24,121,78,.12);color:#18794e}.crm-optin.no{background:rgba(167,37,37,.09);color:#9d3333}
+#subscribers-table td:first-child strong{display:block}#subscribers-table td:first-child small{display:block;color:var(--muted);margin-top:3px}
+.campaign-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:20px;align-items:start}
+.campaign-editor,.campaign-side{min-width:0}.campaign-side{display:grid;gap:16px}
+.campaign-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.campaign-template-grid button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:14px;padding:11px 12px;text-align:right;font-weight:800;cursor:pointer}
+.campaign-template-grid button:hover{border-color:var(--primary);color:var(--primary)}
+.campaign-variable-hint{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px;color:var(--muted);font-size:12px}.campaign-variable-hint code{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 7px;color:var(--primary)}
+.whatsapp-recipient-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.whatsapp-recipient-summary small{color:var(--muted)}
+.whatsapp-recipient-chips{display:flex;gap:8px;flex-wrap:wrap}.whatsapp-recipient-chips button,.whatsapp-more-chip{border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:8px 10px;display:flex;gap:3px;flex-direction:column;align-items:flex-start;color:var(--text)}.whatsapp-recipient-chips button small{color:var(--muted)}
+.campaign-history{display:grid;gap:9px}.campaign-history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}.campaign-history-item div:first-child{display:grid;gap:3px}.campaign-history-item small{color:var(--muted)}.campaign-history-item div:last-child{display:flex;gap:6px}.campaign-history-item button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:7px 9px}
+.password-change-note{margin:-3px 0 12px;color:var(--muted);font-size:12px}
+#crm-contact-form .checkbox-row,#subscriber-import-form .checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-top:12px}#crm-contact-form .checkbox-row input,#subscriber-import-form .checkbox-row input{width:auto;margin-top:3px}
+@media(max-width:1050px){.campaign-layout{grid-template-columns:1fr}.campaign-side{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-side>*{min-width:0}}
+@media(max-width:720px){.crm-smart-lists{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.crm-smart-lists button{white-space:nowrap}.crm-filters{align-items:stretch}.crm-filters select,.crm-check-filter{width:100%}.campaign-template-grid,.campaign-side{grid-template-columns:1fr}.campaign-history-item,.whatsapp-recipient-summary{align-items:flex-start;flex-direction:column}.campaign-history-item div:last-child{width:100%}.campaign-history-item button{flex:1}.modal-card form .form-row{grid-template-columns:1fr}}

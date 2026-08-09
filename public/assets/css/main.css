@@ -1060,3 +1060,10 @@ html{
   .testimonial-card>p{font-size:15.5px!important}
   #testimonial-modal .modal-card{padding-inline:15px!important}
 }
+
+/* V26 — WhatsApp lead form */
+.updates-form label:nth-of-type(3){grid-column:auto}
+.updates-form .checkbox-row{grid-column:1/-1;display:flex;align-items:flex-start;gap:9px;margin-top:2px}
+.updates-form .checkbox-row input{width:auto;height:auto;margin-top:3px;flex:0 0 auto}
+.updates-form .checkbox-row span{font-size:12px;line-height:1.45}
+@media(max-width:720px){.updates-form{grid-template-columns:1fr}.updates-form label{grid-column:1/-1}}

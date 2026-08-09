@@ -389,12 +389,12 @@ function initForms() {
     const form = $(formSelector); if(!form)return;
     form.addEventListener('submit',async event=>{
       event.preventDefault(); const button=$('button[type="submit"]',form),status=$('.form-status',form); button.disabled=true; status.textContent='שולח...'; status.className='form-status';
-      try{ const values=Object.fromEntries(new FormData(form)); const payload=transform(values,form); const data=await fetchJson(endpoint,{method:'POST',body:JSON.stringify(payload)}); const actionKey=endpoint.replace('/api/',''); window.CampAnalytics?.content('action',actionKey,endpoint==='/api/contact'?'יצירת קשר':endpoint==='/api/subscribe'?'הרשמה לעדכונים':'שליחת תגובה','submit'); status.textContent=data.message||'נשלח בהצלחה';status.classList.add('success');form.reset();successAction?.();toast(data.message||'נשלח בהצלחה'); }
+      try{ const values=Object.fromEntries(new FormData(form)); const payload=transform(values,form); const data=await fetchJson(endpoint,{method:'POST',body:JSON.stringify(payload)}); const actionKey=endpoint.replace('/api/',''); window.CampAnalytics?.content('action',actionKey,endpoint==='/api/contact'?'יצירת קשר':(endpoint==='/api/subscribe'||endpoint==='/api/lead')?'הרשמה לעדכונים':'שליחת תגובה','submit'); status.textContent=data.message||'נשלח בהצלחה';status.classList.add('success');form.reset();successAction?.();toast(data.message||'נשלח בהצלחה'); }
       catch(error){status.textContent=error.message;status.classList.add('error');toast(error.message,'error');}
       finally{button.disabled=false;}
     });
   };
-  bind('#subscribe-form','/api/subscribe',(v,f)=>({...v,consent:$('[name="consent"]',f).checked}));
+  bind('#subscribe-form','/api/lead',(v,f)=>({...v,consent:$('[name="consent"]',f).checked,whatsapp_opt_in:$('[name="consent"]',f).checked}));
   bind('#contact-form','/api/contact',v=>v);
   bind('#testimonial-form','/api/testimonials',(v)=>({...v,rating:Number(v.rating)||5}),()=>setTimeout(()=>$('#testimonial-modal').close(),900));
 }

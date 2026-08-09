@@ -1,0 +1,30 @@
+V26 TEST REPORT
+===============
+
+public/admin/index.html duplicate IDs: PASS
+public/index.html duplicate IDs: PASS
+admin id #crm-stats: PASS
+admin id #crm-smart-lists: PASS
+admin id #subscriber-search: PASS
+admin id #subscriber-status: PASS
+admin id #crm-source-filter: PASS
+admin id #crm-optin-filter: PASS
+admin id #campaign-title: PASS
+admin id #campaign-audience: PASS
+admin id #campaign-history: PASS
+admin id #crm-contact-modal: PASS
+admin id #subscriber-import-modal: PASS
+admin id #change-password-form: PASS
+lead endpoint wired: PASS
+CRM API wired: PASS
+password compatibility payload: PASS
+
+Syntax checks:
+- admin.js: PASS
+- app.js: PASS
+- crm.js: PASS
+- lead.js: PASS
+
+Important:
+- WhatsApp sending is manual/open-chat queue, not automated Cloud API bulk sending.
+- Anonymous site visitors are not identifiable; only visitors who submit the WhatsApp lead form enter CRM.
