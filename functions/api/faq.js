@@ -13,6 +13,6 @@ export async function onRequestGet({ env }) {
     const rows = await env.DB.prepare(`SELECT id,question,answer,sort_order,visible FROM faq_items WHERE visible=1 ORDER BY sort_order ASC,id ASC`).all();
     return Response.json({ faq: (rows.results||[]).map(x=>({...x,visible:Boolean(x.visible)})) }, { headers:{'cache-control':'public, max-age=60'} });
   } catch (error) {
-    return Response.json({ error:'faq_load_failed', message:error.message }, { status:500 });
+    return Response.json({ error:'faq_load_failed', message:'לא הצלחנו לטעון את השאלות כרגע.' }, { status:500 });
   }
 }

@@ -1,8 +1,10 @@
 {
-  "name": "camp-iphone-video-range-fix",
+  "name": "camp-gan-israel-hadera",
+  "version": "28.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/test-media-route-v20.mjs"
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/test-media-route-v20.mjs && node scripts/test-v28.mjs"
   }
 }

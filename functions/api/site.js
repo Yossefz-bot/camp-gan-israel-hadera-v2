@@ -10,6 +10,12 @@ function decorateDay(day) {
   };
 }
 
+/* "What's new" shows the most recent day that already has something to see. */
+function latestDay(days) {
+  const byDate = [...days].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return byDate.find(day => day.photo_count > 0 || day.video_count > 0 || day.video_src) || days[0] || null;
+}
+
 function decorateMedia(item) {
   return { ...item, url: mediaUrl(item.object_key), download_url: mediaUrl(item.object_key, true) };
 }
@@ -57,7 +63,7 @@ export async function onRequestGet({ env }) {
     return json({
       settings,
       days,
-      latest_day: days[0] || null,
+      latest_day: latestDay(days),
       announcement,
       songs: (songsResult.results || []).map(decorateMedia),
       testimonials: testimonialsResult.results || [],

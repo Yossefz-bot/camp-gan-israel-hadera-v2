@@ -5,6 +5,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' })[char]);
 const mediaUrl = key => key ? `/api/media/${String(key).split('/').map(encodeURIComponent).join('/')}` : '';
+const lightImage = (url, width) => window.CampTheme?.img(url, width) || url;
 const truthy = value => value === '1' || value === 1 || value === true || value === 'true';
 const formatNumber = value => new Intl.NumberFormat('he-IL').format(Number(value || 0));
 const formatDate = value => {
@@ -167,7 +168,7 @@ function renderHomepageMedia(slot, node, settings) {
   }
   if (type === 'image' && settings[`${slot}_image_key`]) {
     node.classList.add('has-image');
-    node.innerHTML = `<img src="${mediaUrl(settings[`${slot}_image_key`])}" alt="${escapeHtml(title)}" ${slot === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+    node.innerHTML = `<img src="${lightImage(mediaUrl(settings[`${slot}_image_key`]),1600)}" alt="${escapeHtml(title)}" ${slot === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
     return;
   }
   const videoSource = settings[`${slot}_video_key`] ? mediaUrl(settings[`${slot}_video_key`]) : settings[`${slot}_video_url`] || '';
@@ -206,7 +207,7 @@ function renderHeroSlideshow(node, slides, title) {
   node.innerHTML = `<div class="hero-slides">${items.map((slide,index)=>{
     const label=escapeHtml(slide.alt_text||slide.title||title||`שקופית ${index+1}`);
     if(slide.kind==='video')return `<div class="hero-slide" data-slide-index="${index}"><video src="${escapeHtml(slide.url||mediaUrl(slide.object_key))}" ${slide.poster_url?`poster="${escapeHtml(slide.poster_url)}"`:''} muted playsinline webkit-playsinline x-webkit-airplay="allow" preload="none" ${Number(slide.loop)?'loop':''} ${Number(slide.controls)||isIOS?'controls':''} aria-label="${label}"></video></div>`;
-    return `<div class="hero-slide" data-slide-index="${index}"><img src="${escapeHtml(slide.url||mediaUrl(slide.object_key))}" alt="${label}" ${index===0?'fetchpriority="high"':'loading="lazy"'}></div>`;
+    return `<div class="hero-slide" data-slide-index="${index}"><img src="${escapeHtml(lightImage(slide.url||mediaUrl(slide.object_key),1600))}" alt="${label}" ${index===0?'fetchpriority="high"':'loading="lazy"'}></div>`;
   }).join('')}</div>${items.length>1?`<button class="hero-slide-nav hero-slide-prev" type="button" aria-label="המדיה הקודמת">‹</button><button class="hero-slide-nav hero-slide-next" type="button" aria-label="המדיה הבאה">›</button><div class="hero-slide-dots">${items.map((_,i)=>`<button type="button" data-hero-dot="${i}" aria-label="מעבר לשקופית ${i+1}"></button>`).join('')}</div>`:''}`;
   const slideNodes=$$('.hero-slide',node),dots=$$('[data-hero-dot]',node);
 
@@ -239,9 +240,7 @@ function renderHeroSlideshow(node, slides, title) {
 
 function applySettings(settings) {
   state.settings = settings;
-  const root = document.documentElement;
-  const colorMap = { theme_primary:'--primary', theme_secondary:'--secondary', theme_accent:'--accent', theme_green:'--green', theme_purple:'--purple', theme_bg:'--bg', theme_surface:'--surface' };
-  Object.entries(colorMap).forEach(([key, variable]) => { if (/^#[0-9a-f]{6}$/i.test(settings[key] || '')) root.style.setProperty(variable, settings[key]); });
+  window.CampTheme?.apply(settings);
   setText('#brand-name', settings.camp_name); setText('#brand-season', settings.season_label); setText('#footer-name', settings.camp_name); setText('#footer-text', settings.footer_text);
   setText('#hero-kicker', settings.hero_kicker); setText('#hero-text', settings.hero_text); setText('#story-kicker', settings.story_kicker); setText('#story-text', settings.story_text);
   setText('#gallery-title', settings.gallery_title); setText('#gallery-text', settings.gallery_text); setText('#songs-title', settings.songs_title); setText('#songs-text', settings.songs_text);
@@ -256,11 +255,12 @@ function applySettings(settings) {
   $('meta[property="og:description"]')?.setAttribute('content', settings.seo_description || '');
 
   renderHomepageMedia('hero', $('#hero-media'), settings);
-  renderHomepageMedia('story', $('#story-photo'), settings);
-  const recordCenter=$('#record-center');if(recordCenter){recordCenter.innerHTML=settings.record_center_image_key?`<img src="${mediaUrl(settings.record_center_image_key)}" alt="${escapeHtml(settings.camp_name||'קעמפ גן ישראל')}">`:'GI';}
+  whenNear($('#story-photo'), node => renderHomepageMedia('story', node, settings));
+  initStoryToggle();
+  const recordCenter=$('#record-center');if(recordCenter){recordCenter.innerHTML=settings.record_center_image_key?`<img src="${lightImage(mediaUrl(settings.record_center_image_key))}" alt="${escapeHtml(settings.camp_name||'קעמפ גן ישראל')}">`:'GI';}
   const floating=$('#floating-registration');if(floating){const enabled=truthy(settings.floating_registration_enabled)&&settings.registration_button_url;floating.classList.toggle('is-hidden',!enabled);if(enabled)setLink(floating,settings.registration_button_url,settings.floating_registration_text||settings.registration_button_text||'הרשמה לקעמפ');}
   if (settings.logo_key) {
-    $$('.brand-mark').forEach(mark => { mark.innerHTML = `<img src="${mediaUrl(settings.logo_key)}" alt="" style="width:100%;height:100%;object-fit:contain;padding:5px">`; });
+    $$('.brand-mark').forEach(mark => { mark.innerHTML = `<img src="${lightImage(mediaUrl(settings.logo_key))}" alt="">`; mark.classList.add('has-logo'); });
   }
   setLink($('#hero-primary'), settings.hero_primary_button_url || '#galleries', settings.hero_primary_button_text || 'לגלריות');
   setLink($('#hero-secondary'), settings.hero_secondary_button_url || '#latest', settings.hero_secondary_button_text || 'צפו בסרטון');
@@ -273,6 +273,41 @@ function applySettings(settings) {
   $('#contact-form')?.classList.toggle('is-hidden', !truthy(settings.allow_contact_form));
   $('#testimonial-open')?.classList.toggle('is-hidden', !truthy(settings.allow_testimonial_submission));
   if (truthy(settings.show_countdown) && settings.countdown_target) startCountdown(settings.countdown_target); else $('#countdown')?.classList.add('is-hidden');
+}
+
+/* The story media can be a large video, so it is only requested when the visitor gets close to it. */
+function whenNear(node, callback) {
+  if (!node) return;
+  if (!('IntersectionObserver' in window)) { callback(node); return; }
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    callback(node);
+  }, { rootMargin:'600px 0px' });
+  observer.observe(node);
+}
+
+/* On phones a long story opens on demand instead of filling several screens. */
+function initStoryToggle() {
+  const text = $('#story-text'), button = $('#story-more');
+  if (!text || !button || button.dataset.ready) return;
+  button.dataset.ready = '1';
+  button.classList.toggle('is-hidden', text.textContent.length < 320);
+  text.classList.toggle('is-clamped', text.textContent.length >= 320);
+  button.addEventListener('click', () => {
+    const open = !text.classList.toggle('is-clamped');
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'פחות' : 'קראו עוד';
+  });
+}
+
+/* Parents' stories scroll sideways; the arrows move one card at a time. */
+function initTestimonialArrows() {
+  const track = $('#testimonials-track');
+  $$('[data-testimonials]').forEach(button => button.addEventListener('click', () => {
+    const card = $('.testimonial-card', track);
+    if (card) track.scrollBy({ left:-Number(button.dataset.testimonials) * (card.offsetWidth + 18), behavior:'smooth' });
+  }));
 }
 
 function highlightLast(text) {
@@ -296,7 +331,7 @@ function configureFooter(settings) {
   const items = [ ['instagram_url','IG'], ['youtube_url','▶'], ['facebook_url','f'] ].filter(([key]) => settings[key]);
   social.innerHTML = items.map(([key,label]) => `<a href="${escapeHtml(settings[key])}" target="_blank" rel="noopener" aria-label="${label}">${label}</a>`).join('');
   const logoKeys = ['footer_logo_1_key','footer_logo_2_key','footer_logo_3_key'].filter(key => settings[key]);
-  $('#footer-logos').innerHTML = logoKeys.map(key => `<img src="${mediaUrl(settings[key])}" alt="לוגו שותף" loading="lazy">`).join('');
+  $('#footer-logos').innerHTML = logoKeys.map(key => `<img src="${lightImage(mediaUrl(settings[key]))}" alt="לוגו שותף" loading="lazy">`).join('');
 }
 
 function renderAnnouncement(announcement) {
@@ -317,11 +352,11 @@ function renderLatest(day) {
   const card = $('#latest-card');
   if (!day) return;
   const src = day.cover_url || '';
-  card.innerHTML = `<div class="latest-media">${src ? `<img src="${src}" alt="${escapeHtml(day.title)}" loading="lazy">` : `<div class="hero-placeholder"><span>📸</span><strong>${escapeHtml(day.title)}</strong></div>`}${day.video_src ? '<span class="day-card-play">▶</span>' : ''}</div><div class="latest-content"><span class="pill">${escapeHtml(day.label || 'היום האחרון')}</span><h3>${escapeHtml(day.title)}</h3><p>${escapeHtml(day.description || 'כל הרגעים, החיוכים והחוויות של היום מחכים לכם בגלריה.')}</p><div class="latest-meta"><span>📅 ${escapeHtml(day.hebrew_date || formatDate(day.date) || '')}</span><span>📸 ${formatNumber(day.photo_count)} תמונות</span></div><a class="button button-primary" href="/day.html?slug=${encodeURIComponent(day.slug)}">פתיחת הגלריה</a></div>`;
+  card.innerHTML = `<div class="latest-media">${src ? `<img src="${lightImage(src,1600)}" alt="${escapeHtml(day.title)}" loading="lazy">` : `<div class="hero-placeholder"><span>📸</span><strong>${escapeHtml(day.title)}</strong></div>`}${day.video_src ? '<span class="day-card-play">▶</span>' : ''}</div><div class="latest-content"><span class="pill">${escapeHtml(day.label || 'היום האחרון')}</span><h3>${escapeHtml(day.title)}</h3><p>${escapeHtml(day.description || 'כל הרגעים, החיוכים והחוויות של היום מחכים לכם בגלריה.')}</p><div class="latest-meta"><span>📅 ${escapeHtml(day.hebrew_date || formatDate(day.date) || '')}</span><span>📸 ${formatNumber(day.photo_count)} תמונות</span></div><a class="button button-primary" href="/day.html?slug=${encodeURIComponent(day.slug)}">פתיחת הגלריה</a></div>`;
 }
 
 function dayCard(day) {
-  const image = day.cover_url ? `<img src="${day.cover_url}" alt="${escapeHtml(day.title)}" loading="lazy">` : `<div class="hero-placeholder"><span>🏕️</span><strong>${escapeHtml(day.title)}</strong></div>`;
+  const image = day.cover_url ? `<img src="${lightImage(day.cover_url)}" alt="${escapeHtml(day.title)}" loading="lazy">` : `<div class="hero-placeholder"><span>🏕️</span><strong>${escapeHtml(day.title)}</strong></div>`;
   return `<a class="day-card reveal" href="/day.html?slug=${encodeURIComponent(day.slug)}" data-title="${escapeHtml(`${day.title} ${day.label} ${day.date} ${day.hebrew_date}`.toLowerCase())}" data-photos="${Number(day.photo_count)>0}" data-video="${Boolean(day.video_src || Number(day.video_count)>0)}"><div class="day-card-image">${image}<span class="day-card-badge">${escapeHtml(day.label || day.hebrew_date || formatDate(day.date) || 'יום בקעמפ')}</span>${day.video_src ? '<span class="day-card-play">▶</span>' : ''}</div><div class="day-card-body"><h3>${escapeHtml(day.title)}</h3><p>${escapeHtml(day.description || 'גלריית התמונות והסרטונים של היום')}</p><div class="day-card-footer"><span>📸 ${formatNumber(day.photo_count)} תמונות</span><span>לגלריה ←</span></div></div></a>`;
 }
 
@@ -364,7 +399,7 @@ function loadTrack(index, autoplay) {
   if (!state.songs.length) return;
   state.currentTrack = (index + state.songs.length) % state.songs.length;
   const song = state.songs[state.currentTrack], audio = $('#audio-player');
-  audio.src = song.url || mediaUrl(song.object_key);const center=$('#record-center');if(center){const art=song.artwork_key||state.settings.record_center_image_key;center.innerHTML=art?`<img src="${mediaUrl(art)}" alt="${escapeHtml(song.title||'המנון')}">`:'GI';} setText('#track-title', song.title || song.original_name || `המנון ${state.currentTrack+1}`); setText('#track-subtitle', song.caption || state.settings.camp_name);
+  audio.src = song.url || mediaUrl(song.object_key);const center=$('#record-center');if(center){const art=song.artwork_key||state.settings.record_center_image_key;center.innerHTML=art?`<img src="${lightImage(mediaUrl(art))}" alt="${escapeHtml(song.title||'המנון')}">`:'GI';} setText('#track-title', song.title || song.original_name || `המנון ${state.currentTrack+1}`); setText('#track-subtitle', song.caption || state.settings.camp_name);
   $$('.playlist-item').forEach((item,i)=>item.classList.toggle('active',i===state.currentTrack));
   if (autoplay) audio.play().catch(()=>{});
 }
@@ -598,11 +633,12 @@ function initInteractions() {
 
   initTheme();
   initReveals();
+  initTestimonialArrows();
 }
 
 function renderSearch(query) {
   const q=query.trim().toLowerCase(); const results=q?state.days.filter(day=>`${day.title} ${day.label} ${day.date} ${day.hebrew_date} ${day.description}`.toLowerCase().includes(q)):state.days.slice(0,6);
-  $('#global-search-results').innerHTML=results.length?results.map(day=>`<a class="search-result" href="/day.html?slug=${encodeURIComponent(day.slug)}">${day.cover_url?`<img src="${day.cover_url}" alt="">`:'<span class="stat-icon">📷</span>'}<div><strong>${escapeHtml(day.title)}</strong><small>${escapeHtml(day.hebrew_date||formatDate(day.date)||`${day.photo_count||0} תמונות`)}</small></div></a>`).join(''):'<div class="empty-state"><span>🔎</span><h3>לא נמצאו תוצאות</h3></div>';
+  $('#global-search-results').innerHTML=results.length?results.map(day=>`<a class="search-result" href="/day.html?slug=${encodeURIComponent(day.slug)}">${day.cover_url?`<img src="${lightImage(day.cover_url)}" alt="">`:'<span class="stat-icon">📷</span>'}<div><strong>${escapeHtml(day.title)}</strong><small>${escapeHtml(day.hebrew_date||formatDate(day.date)||`${day.photo_count||0} תמונות`)}</small></div></a>`).join(''):'<div class="empty-state"><span>🔎</span><h3>לא נמצאו תוצאות</h3></div>';
 }
 
 function initTheme() {
@@ -627,7 +663,7 @@ function startCountdown(target) {
   const update=()=>{const diff=Math.max(0,date-Date.now());const days=Math.floor(diff/86400000),hours=Math.floor(diff/3600000)%24,minutes=Math.floor(diff/60000)%60,seconds=Math.floor(diff/1000)%60;setText('#count-days',String(days).padStart(2,'0'));setText('#count-hours',String(hours).padStart(2,'0'));setText('#count-minutes',String(minutes).padStart(2,'0'));setText('#count-seconds',String(seconds).padStart(2,'0'));if(diff<=0)clearInterval(timer);};update();const timer=setInterval(update,1000);
 }
 
-function applyTextOverrides(rows){for(const row of rows||[]){try{document.querySelectorAll(row.selector).forEach(node=>{if(node instanceof HTMLInputElement||node instanceof HTMLTextAreaElement){node.placeholder=row.value}else node.textContent=row.value})}catch{}}}
+function applyTextOverrides(rows){for(const row of rows||[]){try{(window.CampTheme?.overrideTargets(row.selector)||[]).forEach(node=>{if(node instanceof HTMLInputElement||node instanceof HTMLTextAreaElement){node.placeholder=row.value}else node.textContent=row.value})}catch{}}}
 
 
 

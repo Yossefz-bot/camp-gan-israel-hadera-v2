@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const required = [
   'public/index.html','public/day.html','public/admin/index.html','public/assets/css/main.css','public/assets/css/admin.css',
   'public/assets/js/app.js','public/assets/js/day.js','public/assets/js/admin.js','functions/api/site.js','functions/api/day.js',
-  'functions/api/media/[[path]].js','functions/api/admin/login.js','functions/api/admin/health.js','functions/api/admin/upload.js','functions/api/admin/contacts.js','functions/api/admin/media.js','functions/api/admin/subscribers.js','functions/api/admin/slides.js','migrations/0000_initial.sql','migrations/0002_communications_and_slides.sql'
+  'functions/api/media/[[path]].js','functions/api/admin/login.js','functions/api/admin/health.js','functions/api/admin/upload.js','functions/api/admin/contacts.js','functions/api/admin/media.js','functions/api/admin/subscribers.js','functions/api/admin/slides.js','functions/api/admin/thumbs.js','public/assets/css/refresh.css','public/assets/js/theme.js','migrations/0000_initial.sql','migrations/0002_communications_and_slides.sql'
 ];
 let failed = false;
 for (const file of required) {
@@ -17,12 +17,16 @@ if (existsSync(join(root,'wrangler.jsonc')) || existsSync(join(root,'wrangler.to
   console.error('Active Wrangler config found. Dashboard-first package must not include one.'); failed = true;
 }
 function walk(dir) {
-  return readdirSync(dir).flatMap(name => {
+  return readdirSync(dir).filter(name => !['node_modules','.git','.wrangler'].includes(name)).flatMap(name => {
     const path = join(dir,name); return statSync(path).isDirectory() ? walk(path) : [path];
   });
 }
 for (const file of walk(root).filter(file => file.endsWith('.js') || file.endsWith('.mjs'))) {
-  const result = spawnSync(process.execPath,['--check',file],{encoding:'utf8'});
+  // Browser files are classic scripts; package.json marks the project as ES modules.
+  const classic = file.includes(`${join('public','assets')}`);
+  const result = classic
+    ? spawnSync(process.execPath,['--input-type=commonjs','--check'],{encoding:'utf8',input:readFileSync(file,'utf8')})
+    : spawnSync(process.execPath,['--check',file],{encoding:'utf8'});
   if (result.status !== 0) { console.error(`Syntax error: ${file}\n${result.stderr}`); failed = true; }
 }
 for (const file of ['package.json','public/manifest.webmanifest','public/_routes.json']) {
@@ -46,4 +50,4 @@ const daySource = readFileSync(join(root,'public/assets/js/day.js'),'utf8');
 if (!daySource.includes('video-thumbnail') || !daySource.includes('mountNativeVideo')) { console.error('Missing iPhone-safe gallery video mounting.'); failed = true; }
 
 if (failed) process.exit(1);
-console.log('V16.1 iPhone video and full project checks passed.');
+console.log('V28 project checks passed.');

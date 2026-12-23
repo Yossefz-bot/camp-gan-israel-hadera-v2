@@ -1,3 +1,5 @@
+import { THUMB_WIDTHS, thumbKey } from '../_thumbs.js';
+
 const MIME_BY_EXTENSION = new Map([
   ['mp4', 'video/mp4'],
   ['m4v', 'video/mp4'],
@@ -252,6 +254,24 @@ async function serve(context, headOnly = false) {
 
   try {
     const requestedRange = request.headers.get('range');
+    const width = Number(new URL(request.url).searchParams.get('w'));
+    const wantsThumb = !requestedRange && THUMB_WIDTHS.includes(width);
+
+    if (wantsThumb) {
+      const thumb = await env.MEDIA.get(thumbKey(key, width));
+
+      if (thumb && 'body' in thumb) {
+        const headers = buildHeaders(thumb, key, request.url);
+
+        if (isNotModified(request, thumb)) {
+          return new Response(null, { status: 304, headers });
+        }
+
+        headers.set('content-length', String(thumb.size));
+        headers.set('cache-control', 'public, max-age=2592000');
+        return new Response(headOnly ? null : thumb.body, { status: 200, headers });
+      }
+    }
 
     /*
      * Safari שולח בקשות Range לנגינת וידאו.
@@ -412,6 +432,9 @@ async function serve(context, headOnly = false) {
       String(object.size)
     );
 
+    // No light copy yet: keep the fallback short-lived so a new one shows up soon.
+    if (wantsThumb) headers.set('cache-control', 'public, max-age=300');
+
     return new Response(
       headOnly ? null : object.body,
       {
@@ -427,7 +450,7 @@ async function serve(context, headOnly = false) {
     });
 
     return new Response(
-      `Media error: ${error?.message || 'unknown error'}`,
+      'Media temporarily unavailable',
       { status: 500 }
     );
   }

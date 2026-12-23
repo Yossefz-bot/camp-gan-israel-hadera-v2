@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ff6b16">
-  <meta name="camp-build" content="25.2.0">
+  <meta name="camp-build" content="28.0.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="format-detection" content="telephone=no">
@@ -16,9 +16,18 @@
   <title>קעמפ גן ישראל חדרה</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="./assets/css/main.css?v=26.0.0">
+<link rel="stylesheet" href="/assets/css/main.css?v=28.0.0"><link rel="stylesheet" href="/assets/css/refresh.css?v=28.0.0"><script src="/assets/js/theme.js?v=28.0.0"></script>
   <script src="./assets/js/analytics.js?v=25.0.0" defer></script>
-  <script src="./assets/js/app.js?v=26.0.0" defer></script>
+  <script src="./assets/js/app.js?v=28.0.0" defer></script>
+  <link rel="preload" href="/assets/fonts/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://camp-gan-israel-hadera-v2.pages.dev/">
+  <meta property="og:url" content="https://camp-gan-israel-hadera-v2.pages.dev/">
+  <meta property="og:image" content="https://camp-gan-israel-hadera-v2.pages.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="he_IL">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#main">דלג לתוכן</a>
@@ -108,7 +117,7 @@
     <section class="section story-section" id="story">
       <div class="container story-grid">
         <div class="story-visual reveal"><div class="story-photo" id="story-photo"><span class="story-placeholder">☀️</span></div><div class="story-badge"><strong>100%</strong><span>אווירת קעמפ</span></div><div class="doodle-arrow" aria-hidden="true">↙</div></div>
-        <div class="story-copy reveal" data-delay="100"><span class="eyebrow" id="story-kicker">הסיפור שלנו</span><h2 id="story-title">קיץ של רגעים <em>שלא שוכחים</em></h2><p id="story-text">קעמפ הוא הרבה יותר מפעילות. זו חוויה של חברות, שמחה, ערכים ושליחות שנשארת עם הילדים הרבה אחרי שהקיץ נגמר.</p><div class="story-features"><div><span>🤝</span><strong>חברות אמיתית</strong><small>בונים קשרים שנשארים</small></div><div><span>⚡</span><strong>אנרגיה בלי הפסקה</strong><small>כל יום מלא בתוכן</small></div><div><span>✨</span><strong>שליחות וערכים</strong><small>חוויה עם משמעות</small></div></div></div>
+        <div class="story-copy reveal" data-delay="100"><span class="eyebrow" id="story-kicker">הסיפור שלנו</span><h2 id="story-title">קיץ של רגעים <em>שלא שוכחים</em></h2><p id="story-text">קעמפ הוא הרבה יותר מפעילות. זו חוויה של חברות, שמחה, ערכים ושליחות שנשארת עם הילדים הרבה אחרי שהקיץ נגמר.</p><button class="story-more is-hidden" id="story-more" type="button" aria-controls="story-text" aria-expanded="false">קראו עוד</button><div class="story-features"><div><span>🤝</span><strong>חברות אמיתית</strong><small>בונים קשרים שנשארים</small></div><div><span>⚡</span><strong>אנרגיה בלי הפסקה</strong><small>כל יום מלא בתוכן</small></div><div><span>✨</span><strong>שליחות וערכים</strong><small>חוויה עם משמעות</small></div></div></div>
       </div>
     </section>
 
@@ -125,8 +134,8 @@
 
     <section class="section testimonials-section" id="testimonials">
       <div class="container">
-        <div class="section-heading split-heading reveal"><div><span class="eyebrow">מילים מהלב</span><h2 id="testimonials-title">מה ההורים <em>מספרים</em></h2><p id="testimonials-text">תגובות אמיתיות מהמשפחות שחוו את הקעמפ איתנו.</p></div><button class="button button-ghost" id="testimonial-open">כתבו לנו תגובה</button></div>
-        <div class="testimonials-track reveal" id="testimonials-track"><article class="testimonial-card placeholder-card"><div class="stars">★★★★★</div><p>התגובות המאושרות יופיעו כאן.</p><footer><span class="testimonial-avatar">♥</span><div><strong>משפחות הקעמפ</strong><small>גן ישראל חדרה</small></div></footer></article></div>
+        <div class="section-heading split-heading reveal"><div><span class="eyebrow">מילים מהלב</span><h2 id="testimonials-title">מה ההורים <em>מספרים</em></h2><p id="testimonials-text">תגובות אמיתיות מהמשפחות שחוו את הקעמפ איתנו.</p></div><div class="testimonials-head-actions"><button class="button button-ghost" id="testimonial-open">כתבו לנו תגובה</button><button class="icon-button" type="button" data-testimonials="-1" aria-label="לתגובה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button><button class="icon-button" type="button" data-testimonials="1" aria-label="לתגובה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button></div></div>
+        <div class="testimonials-track reveal" id="testimonials-track" tabindex="0" role="region" aria-label="תגובות הורים"><article class="testimonial-card placeholder-card"><div class="stars">★★★★★</div><p>התגובות המאושרות יופיעו כאן.</p><footer><span class="testimonial-avatar">♥</span><div><strong>משפחות הקעמפ</strong><small>גן ישראל חדרה</small></div></footer></article></div>
       </div>
     </section>
 

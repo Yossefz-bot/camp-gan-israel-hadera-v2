@@ -2,6 +2,7 @@
 const state={slug:'',day:null,media:[],visible:[],nextOffset:0,kind:'all',favorites:new Set(JSON.parse(localStorage.getItem('camp-favorites')||'[]')),selection:new Set(),selectionMode:false,lightboxIndex:0,analyticsOpened:new Set(),analyticsGalleryOpened:false,analyticsGalleryCompleted:false};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const escapeHtml=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
+const lightImage=(url,width)=>window.CampTheme?.img(url,width)||url;
 const formatNumber=v=>new Intl.NumberFormat('he-IL').format(Number(v||0));
 async function fetchJson(url){const r=await fetch(url);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'אירעה תקלה');return d}
 function toast(message,type='success'){const n=document.createElement('div');n.className=`toast ${type}`;n.textContent=message;($('#toast-region')||document.body).append(n);setTimeout(()=>n.remove(),3500)}
@@ -18,13 +19,19 @@ function videoEmbed(src,aspect='landscape'){
 }
 function renderDay(day,total){
   state.day=day;document.title=`${day.title} | קעמפ גן ישראל חדרה`;setText('#day-title',day.title);setText('#day-label',day.label||'יום בקעמפ');setText('#day-date',day.hebrew_date||formatDate(day.date));setText('#day-count',`${formatNumber(total)} פריטים`);setText('#day-description',day.description||'כל הרגעים, החוויות והחיוכים של היום.');
-  if(day.cover_url&&$('#day-cover'))$('#day-cover').style.backgroundImage=`url("${day.cover_url.replace(/"/g,'%22')}")`;
+  if(day.cover_url&&$('#day-cover'))$('#day-cover').style.backgroundImage=`url("${lightImage(day.cover_url,1600).replace(/"/g,'%22')}")`;
   if(day.video_src){const section=$('#day-video-section'),wrap=$('#day-video-wrap');if(section)section.classList.remove('is-hidden');if(wrap)wrap.outerHTML=videoEmbed(day.video_src,day.video_aspect)}
   if(day.story){const section=$('#day-story-section');if(section)section.classList.remove('is-hidden');setText('#day-story',day.story)}
 }
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* Safari on iPhone needs a <source> with an explicit type, and never previews a frame in the grid. */
+function mountNativeVideo(stage,item){
+  const type=/quicktime|x-m4v/.test(item.mime_type||'')?'video/mp4':(item.mime_type||'video/mp4');
+  stage.innerHTML=`<video controls autoplay playsinline webkit-playsinline preload="metadata"><source src="${escapeHtml(item.url)}" type="${escapeHtml(type)}"></video>`;
+}
 function tile(item,index){
   const fav=state.favorites.has(item.id),selected=state.selection.has(item.id);const title=item.title||item.original_name||'רגע מהקעמפ';
-  const media=item.kind==='video'?`<video src="${item.url}" muted preload="metadata" playsinline></video>`:`<img src="${item.url}" alt="${escapeHtml(item.alt_text||title)}" loading="lazy">`;
+  const media=item.kind==='video'?(isIOS?'<div class="video-thumbnail"></div>':`<video src="${item.url}" muted preload="metadata" playsinline webkit-playsinline></video>`):`<img src="${lightImage(item.url)}" alt="${escapeHtml(item.alt_text||title)}" loading="lazy" decoding="async">`;
   return `<article class="media-tile ${item.kind==='video'?'video-tile':''} ${fav?'favorite':''} ${selected?'selected':''} ${state.selectionMode?'selection-mode':''}" data-id="${item.id}" data-index="${index}">${media}<div class="media-tile-overlay"></div><div class="media-tile-actions"><strong>${escapeHtml(title)}</strong><span class="media-tile-buttons"><button class="favorite-button" aria-label="מועדפים">♥</button><a href="${item.download_url}" download aria-label="הורדה">↓</a></span></div></article>`;
 }
 function applyFilter(){state.visible=state.kind==='all'?state.media:state.media.filter(i=>i.kind===state.kind);const grid=$('#media-grid'),empty=$('#media-empty');if(grid)grid.innerHTML=state.visible.map(tile).join('');if(empty)empty.classList.toggle('is-hidden',state.visible.length>0);bindTiles();}
@@ -37,7 +44,7 @@ function bindTiles(){
 function toggleFavorite(id){const adding=!state.favorites.has(id);adding?state.favorites.add(id):state.favorites.delete(id);if(adding)trackDayContent('favorite');saveFavorites();applyFilter()}
 function toggleSelection(id){state.selection.has(id)?state.selection.delete(id):state.selection.add(id);updateCounts();applyFilter();const bar=$('#selection-bar');if(bar)bar.classList.toggle('is-hidden',!state.selectionMode)}
 function openLightbox(index){state.lightboxIndex=index;if(!state.analyticsGalleryOpened){state.analyticsGalleryOpened=true;trackDayContent('open')}renderLightbox();const dialog=$('#lightbox');if(dialog&&typeof dialog.showModal==='function')dialog.showModal()}
-function renderLightbox(){const item=state.visible[state.lightboxIndex];if(!item)return;const stage=$('#lightbox-stage');if(!stage)return;stage.innerHTML=item.kind==='video'?`<video src="${item.url}" controls autoplay playsinline></video>`:`<img src="${item.url}" alt="${escapeHtml(item.alt_text||item.title||'')}">`;if(!state.analyticsOpened.has(item.id)){state.analyticsOpened.add(item.id);trackDayContent(item.kind==='video'?'video_open':'item_open')}if(state.visible.length&&state.lightboxIndex===state.visible.length-1&&!state.analyticsGalleryCompleted){state.analyticsGalleryCompleted=true;trackDayContent('complete')}setText('#lightbox-title',item.title||item.original_name);setText('#lightbox-caption',item.caption||'');const download=$('#lightbox-download'),favorite=$('#lightbox-favorite');if(download){download.href=item.download_url;download.onclick=()=>trackDayContent('download')}if(favorite)favorite.classList.toggle('active',state.favorites.has(item.id));}
+function renderLightbox(){const item=state.visible[state.lightboxIndex];if(!item)return;const stage=$('#lightbox-stage');if(!stage)return;if(item.kind==='video')mountNativeVideo(stage,item);else stage.innerHTML=`<img src="${lightImage(item.url,1600)}" alt="${escapeHtml(item.alt_text||item.title||'')}">`;if(!state.analyticsOpened.has(item.id)){state.analyticsOpened.add(item.id);trackDayContent(item.kind==='video'?'video_open':'item_open')}if(state.visible.length&&state.lightboxIndex===state.visible.length-1&&!state.analyticsGalleryCompleted){state.analyticsGalleryCompleted=true;trackDayContent('complete')}setText('#lightbox-title',item.title||item.original_name);setText('#lightbox-caption',item.caption||'');const download=$('#lightbox-download'),favorite=$('#lightbox-favorite');if(download){download.href=item.download_url;download.onclick=()=>trackDayContent('download')}if(favorite)favorite.classList.toggle('active',state.favorites.has(item.id));}
 function moveLightbox(delta){if(!state.visible.length)return;state.lightboxIndex=(state.lightboxIndex+delta+state.visible.length)%state.visible.length;renderLightbox()}
 function initLightbox(){
   const dialog=$('#lightbox'),close=$('#lightbox-close'),prev=$('#lightbox-prev'),next=$('#lightbox-next'),favorite=$('#lightbox-favorite'),stage=$('#lightbox-stage');
@@ -89,7 +96,7 @@ function initDayContentAnalytics(){
   observer.observe(document.body,{childList:true,subtree:true});
 }
 
-async function applyRemoteTextOverrides(){try{const data=await fetchJson('/api/texts');for(const row of data.overrides||[]){try{document.querySelectorAll(row.selector).forEach(node=>{if(node instanceof HTMLInputElement||node instanceof HTMLTextAreaElement)node.placeholder=row.value;else node.textContent=row.value})}catch{}}}catch{}}
+async function applyRemoteTextOverrides(){try{const data=await fetchJson('/api/texts');for(const row of data.overrides||[]){if(/^\.[\w-]+$/.test(String(row.selector).trim()))continue;try{document.querySelectorAll(row.selector).forEach(node=>{if(node instanceof HTMLInputElement||node instanceof HTMLTextAreaElement)node.placeholder=row.value;else node.textContent=row.value})}catch{}}}catch{}}
 
 async function boot(){setText('#current-year',new Date().getFullYear());state.slug=new URLSearchParams(location.search).get('slug')||'';if(!state.slug){location.href='/#galleries';return}initTheme();initLightbox();initControls();updateCounts();try{await loadMedia(true);await applyRemoteTextOverrides();window.CampAnalytics?.start(`day/${state.slug}`);initDayContentAnalytics()}catch(error){toast(error.message,'error');const grid=$('#media-grid'),empty=$('#media-empty');if(grid)grid.innerHTML='';if(empty)empty.classList.remove('is-hidden')}}
 document.addEventListener('DOMContentLoaded',boot);

@@ -1,5 +1,6 @@
 import { audit, booleanInt, clean, integer, json, parseJson, statusValue } from '../_shared.js';
 import { requireAdmin } from './_auth.js';
+import { THUMB_WIDTHS, thumbKey } from '../_thumbs.js';
 
 async function runBatches(env, statements, size=50){for(let i=0;i<statements.length;i+=size)await env.DB.batch(statements.slice(i,i+size));}
 
@@ -137,6 +138,8 @@ export async function onRequest({ request, env }) {
         else {
           try {
             for (let index = 0; index < keys.length; index += 1000) await env.MEDIA.delete(keys.slice(index,index+1000));
+            const thumbs = keys.flatMap(key => THUMB_WIDTHS.map(width => thumbKey(key, width)));
+            for (let index = 0; index < thumbs.length; index += 1000) await env.MEDIA.delete(thumbs.slice(index,index+1000));
           } catch (error) {
             storageWarning = `המידע נמחק מהאתר, אך ניקוי חלק מהקבצים ב־R2 נכשל: ${error.message}`;
           }

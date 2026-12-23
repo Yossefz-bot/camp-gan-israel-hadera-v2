@@ -45,6 +45,6 @@ export async function onRequestGet({ request, env }) {
     }, 200, { 'cache-control': 'public,max-age=60,stale-while-revalidate=300' });
   } catch (error) {
     console.error('day api', error);
-    return json({ error: 'database_error', message: error.message }, 500);
+    return json({ error: 'database_error', message: 'לא הצלחנו לטעון את הגלריה כרגע.' }, 500);
   }
 }

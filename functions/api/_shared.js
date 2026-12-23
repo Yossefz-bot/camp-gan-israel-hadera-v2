@@ -113,10 +113,14 @@ export async function parseJson(request) {
   return request.json().catch(() => ({}));
 }
 
+const PRIVATE_SETTING = /^admin_|password|secret|token/i;
+
 export async function loadSettings(env) {
   if (!env.DB) return { ...DEFAULT_SETTINGS };
   const result = await env.DB.prepare('SELECT key,value FROM settings').all();
-  return { ...DEFAULT_SETTINGS, ...Object.fromEntries((result.results || []).map(row => [row.key, row.value])) };
+  // The settings table also stores admin credentials; they must never leave the server.
+  const rows = (result.results || []).filter(row => !PRIVATE_SETTING.test(row.key));
+  return { ...DEFAULT_SETTINGS, ...Object.fromEntries(rows.map(row => [row.key, row.value])) };
 }
 
 export function setupState(error, env) {

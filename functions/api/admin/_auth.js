@@ -38,7 +38,7 @@ function parseCookies(request) {
   return result;
 }
 
-function constantTimeEqual(a, b) {
+export function constantTimeEqual(a, b) {
   const left = new TextEncoder().encode(String(a));
   const right = new TextEncoder().encode(String(b));
   let diff = left.length ^ right.length;
@@ -53,9 +53,16 @@ export function secretsReady(env) {
   return clean(env.ADMIN_PASSWORD, 500).length >= 8 && clean(env.SESSION_SECRET, 1000).length >= 32;
 }
 
-async function pbkdf2Hex(password,salt){
+/*
+ * Cloudflare Workers rejects PBKDF2 above 100,000 iterations. New salts carry
+ * a prefix with their iteration count; salts without one keep the old value.
+ */
+const PBKDF2_ITERATIONS=100000;
+const saltIterations=salt=>Number(/^i(\d+):/.exec(salt)?.[1])||120000;
+export const newPasswordSalt=()=>`i${PBKDF2_ITERATIONS}:${crypto.randomUUID()}${crypto.randomUUID()}`;
+export async function pbkdf2Hex(password,salt){
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:120000},material,256);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:saltIterations(salt)},material,256);
   return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 export async function passwordMatches(password, env) {
