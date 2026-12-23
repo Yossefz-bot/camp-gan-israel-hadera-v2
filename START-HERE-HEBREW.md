@@ -63,4 +63,4 @@
 
 כתובת הניהול:
 
-`https://camp-gan-israel-hadera-v2.pages.dev/admin/`
+`https://ganisraelhadera.com/admin/`
