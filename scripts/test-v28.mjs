@@ -70,7 +70,7 @@ console.log('PASS latest day skips empty galleries');
 
 store.set('days/2/a.jpg', { body: new Uint8Array(5000), type:'image/jpeg' });
 const load = w => media({ env, params:{ path:['days','2','a.jpg'] }, request: new Request(`https://camp.test/api/media/days/2/a.jpg${w}`) });
-assert.equal((await load('?w=640')).headers.get('content-length'), '5000', 'falls back to the original');
+for (const w of [640, 1600]) { const r = await load(`?w=${w}`); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/api/media/days/2/a.jpg', 'every width falls back to the same original'); }
 const put = (key, extra) => thumbs({ env, request: new Request(`https://camp.test/api/admin/thumbs?w=640&key=${key}`, { method:'PUT', headers:{ 'content-type':'image/webp', ...extra }, body:new Uint8Array(90) }) });
 assert.equal((await put('days/2/a.jpg', {})).status, 401);
 assert.equal((await put('missing.jpg', { ...headers, 'x-csrf-token':csrf })).status, 404);

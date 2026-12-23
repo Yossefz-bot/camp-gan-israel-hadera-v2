@@ -20,7 +20,11 @@ export async function onRequest({ request, env }) {
     } while (cursor);
     const rows = await env.DB.prepare("SELECT object_key FROM media WHERE kind='image' AND mime_type<>'image/gif' ORDER BY id DESC").all();
     const keys = (rows.results || []).map(row => row.object_key).filter(Boolean);
-    return json({ total: keys.length, missing: keys.filter(key => !ready.has(key)) });
+    // Pictures that every visitor sees (logo, homepage, day covers) go first.
+    const shown = await env.DB.prepare("SELECT value AS k FROM settings WHERE key LIKE '%\\_key' ESCAPE '\\' UNION SELECT cover_key FROM days").all();
+    const first = new Set((shown.results || []).map(row => row.k));
+    const missing = keys.filter(key => !ready.has(key));
+    return json({ total: keys.length, missing: [...missing.filter(key => first.has(key)), ...missing.filter(key => !first.has(key))] });
   }
 
   if (request.method === 'PUT') {

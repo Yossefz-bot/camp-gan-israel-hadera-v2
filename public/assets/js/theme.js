@@ -73,9 +73,16 @@
     } catch {}
   }
 
+  /* Decorative animations rest while their section is off screen. */
+  function restHiddenAnimations() {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('is-offscreen', !entry.isIntersecting)), { rootMargin:'120px 0px' });
+    document.querySelectorAll('main > section').forEach(section => observer.observe(section));
+  }
+
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch {}
   paint(saved);
   window.CampTheme = { apply, img, overrideTargets };
-  document.addEventListener('DOMContentLoaded', () => { if (document.documentElement.dataset.page === 'inner') brandInnerPage(); });
+  document.addEventListener('DOMContentLoaded', () => { restHiddenAnimations(); if (document.documentElement.dataset.page === 'inner') brandInnerPage(); });
 })();

@@ -271,6 +271,14 @@ async function serve(context, headOnly = false) {
         headers.set('cache-control', 'public, max-age=2592000');
         return new Response(headOnly ? null : thumb.body, { status: 200, headers });
       }
+
+      // No light copy yet. Every width points at the one original, so the browser downloads it once.
+      const original = new URL(request.url);
+      original.searchParams.delete('w');
+      return new Response(null, {
+        status: 302,
+        headers: { location: original.pathname + original.search, 'cache-control': 'public, max-age=300' }
+      });
     }
 
     /*
@@ -431,9 +439,6 @@ async function serve(context, headOnly = false) {
       'content-length',
       String(object.size)
     );
-
-    // No light copy yet: keep the fallback short-lived so a new one shows up soon.
-    if (wantsThumb) headers.set('cache-control', 'public, max-age=300');
 
     return new Response(
       headOnly ? null : object.body,

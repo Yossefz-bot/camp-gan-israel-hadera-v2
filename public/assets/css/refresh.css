@@ -236,3 +236,13 @@ h1 em,h2 em{color:var(--primary-ink)}
 @media (prefers-reduced-motion:reduce){.testimonials-track{scroll-behavior:auto}}
 @media (scripting:none){.reveal,.reveal-up,.reveal-scale{opacity:1!important;transform:none!important;filter:none!important}.site-loader{display:none}}
 .faq-question i{color:var(--primary-ink)}
+
+/* V28.1 — speed */
+.is-offscreen .hero-sky *,.is-offscreen .sticker,.is-offscreen .story-badge,.is-offscreen .updates-art *,.is-offscreen .music-note,.is-offscreen .record,.is-offscreen .info-hero-art>*,.is-offscreen.info-hero *{animation-play-state:paused!important}
+/* Blurring whole sections while they fade in is the costliest effect on phones. */
+.reveal:not(.visible),.reveal-up:not(.visible),.reveal-left:not(.visible),.reveal-right:not(.visible),.reveal-scale:not(.visible),.day-card.reveal:not(.visible){filter:none!important}
+.reveal.visible,.reveal-up.visible,.reveal-left.visible,.reveal-right.visible,.reveal-scale.visible{will-change:auto;filter:none!important}
+.music-player{backdrop-filter:none}
+/* The spam trap stays in place and hidden, instead of 9,999px outside the page. */
+.updates-form,.contact-form,.modal-card{position:relative}
+.honeypot{left:auto!important;right:0!important;top:0;clip-path:inset(50%);overflow:hidden;pointer-events:none}
